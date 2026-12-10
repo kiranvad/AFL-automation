@@ -267,12 +267,13 @@ class Driver(DriverWebAppsMixin):
             sample_uuid = 'SAM-' + str(uuid.uuid4())
 
         kwargs.update({'sample_name':sample_name,'sample_uuid':sample_uuid})
-        self.data.update(kwargs)
 
-        # update the protected sample keys
+        # Protect new fields before writing so DataPacket stores them as sample
+        # metadata rather than transient data cleared at task finalization.
         keys = set(self.data.PROTECTED_SAMPLE_KEYS)
         keys.update(kwargs.keys())
         self.data.PROTECTED_SAMPLE_KEYS = list(keys)
+        self.data.update(kwargs)
         
         return kwargs
 
